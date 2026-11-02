@@ -35,8 +35,8 @@ public final class UIStyle {
     }
 
     //size of all UI windows
-    public static final int customerWinWidth = 610;
-    public static final int customerWinHeight = 300;
+    public static final int customerWinWidth = 800;
+    public static final int customerWinHeight = 750;
     public static final int removeProNotifierWinWidth = customerWinWidth / 2 + 160;
     public static final int removeProNotifierWinHeight = 230;
 
@@ -62,22 +62,22 @@ public final class UIStyle {
             "-fx-text-fill: white; -fx-font-size: 14px;";
     public static final String grayFillBtnStyle = "-fx-background-color: gray; " +
             "-fx-text-fill: white; -fx-font-size: 14px; ";
-    public static final String blueFillBtnStyle = "-fx-background-color: blue; " +
+    public static final String blueFillBtnStyle = "-fx-background-color: #465F78; " +
             "-fx-text-fill: white; -fx-font-size: 14px;";
     public static final String redFillBtnStyle = "-fx-background-color: red; " +
             "-fx-text-fill: white; -fx-font-size: 14px; ";
-    public static final String boldPurpleFillBtnStyle = "-fx-background-color: purple; " +
+    public static final String boldPurpleFillBtnStyle = "-fx-background-color: #465f78; " +
             "-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;";
 
     //Label styles
     public static final String labelStyle = "-fx-font-weight: bold; " +
             "-fx-font-size: 14px; " +
             "-fx-text-fill: black; " +
-            "-fx-background-color: lightblue;";
+            "-fx-background-color: transparent;";
     public static final String labelTitleStyle = "-fx-font-weight: bold; " +
-            "-fx-font-size: 16px; -fx-text-fill: purple;";
+            "-fx-font-size: 16px; -fx-text-fill: white;";
     public static final String labelMulLineStyle = "-fx-font-size: 16px; " +
-            "-fx-background-color: lightpink";
+            "-fx-background-color: #B6C4D4";
     public static final String labelPriceStyle = "-fx-font-size: 16px; " +
             "-fx-background-color: lightyellow";
     public static final String labelLowStockStyle =
@@ -85,8 +85,8 @@ public final class UIStyle {
 
     //TextField styles
     public static final String textFieldStyle = "-fx-font-size: 16";
-    public static final String customerTextFieldStyle = "-fx-font-size: 14px; -fx-pref-width: 175px;";
-    public static final String warehouseProductFormTextFieldStyle = "-fx-font-size: 14px; -fx-pref-width: 80px;";
+    public static final String customerTextFieldStyle = "-fwarehouseProductFormTextFieldStylex-font-size: 14px; -fx-pref-width: 175px;";
+    public static final String warehouseProductFormTextFieldStyle = "-fx-font-size: 14px; -fx-pref-width: 80px; -fx-control-innerbackground: white;";
     public static final String smallTextFieldStyle = "-fx-font-size: 14";
     public static final String tinyTextFieldStyle = "-fx-font-size: 12";
 
@@ -108,28 +108,26 @@ public final class UIStyle {
     //combobox style, used in warehouse stock management page
     public static final String comboBoxStyle = "-fx-font-weight: bold; " +
             "-fx-font-size: 14px;";
-
-    public static final String manageStockEditChildStyle = "-fx-background-color: lightgrey; " +
-            "-fx-border-color: lightgrey; " +
-            "-fx-border-width: 1px; " +
-            "-fx-padding: 5px;";
-
-    public static final String manageStockNewChildStyle = "-fx-background-color: lightyellow; " +
-            "-fx-border-color: lightyellow; " +
-            "-fx-border-width: 1px; " +
-            "-fx-padding: 5px;";
-
-    //Root styles
+    public static final String manageStockEditChildStyle =
+            "-fx-background-color: #B8C4D4; " +
+                    "-fx-border-color: transparent; " +
+                    "-fx-border-width: 0px; " +
+                    "-fx-padding: 5px;";
+    public static final String manageStockNewChildStyle =
+            "-fx-background-color: #B8C4D4; " +
+                    "-fx-border-color: transparent; " +
+                    "-fx-border-width: 0px; " +
+                    "-fx-padding: 5px;";
     public static final String rootStyleGreen = "-fx-padding: 8px; " +
-            "-fx-background-color: lightgreen";
+            "-fx-background-color: #627D80";
     public static final String rootStyleBlue = "-fx-padding: 8px; " +
             "-fx-background-color: lightblue";
     public static final String rootStyleGray = "-fx-padding: 8px; " +
             "-fx-background-color: lightgray";
     public static final String rootStyleYellow = "-fx-padding: 8px; " +
-            "-fx-background-color: lightyellow";
+            "-fx-background-color: #B8D8E8";
     public static final String rootStylePink = "-fx-padding: 8px; " +
-            "-fx-background-color: lightpink";
+            "-fx-background-color: #B6C4D4";
 
     //Other styles for future use
     public static final String tooltipStyle = "-fx-background-color: lightyellow; -fx-text-fill: red;";

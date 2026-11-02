@@ -21,19 +21,35 @@ public class ProductListFormatter {
     public static String buildString(ArrayList<Product> proList) {
         StringBuilder sb = new StringBuilder();
         double totalPrice=0;
+
+
+        java.util.Map<String, Integer> quantities = new java.util.LinkedHashMap<>();
+        java.util.Map<String, Product> products = new java.util.LinkedHashMap<>();
+
         for (Product pr : proList) {
-            int orderedQuantity = pr.getOrderedQuantity();
-            //%-18.18s, format the argument as a String,
-            // -18 → Left-align the string in 18-character wide space.
-            //.18 → Truncate the string to at most 18 characters
-            String aProduct=String.format(" %-7s %-18.18s (%2d) £%7.2f\n",
-                    pr.getProductId(),
+            String id = pr.getProductId();
+
+            quantities.put(id, quantities.getOrDefault(id, 0)
+                    + pr.getOrderedQuantity());
+
+            products.putIfAbsent(id, pr);
+        }
+
+        for (String id : quantities.keySet()) {
+            Product pr = products.get(id);
+            int quantity = quantities.get(id);
+            double lineTotal = pr.getUnitPrice() * quantity;
+
+            String aProduct = String.format(
+                    "%-7s %-18.18s (x%d) £%.2f%n",
+                    id,
                     pr.getProductDescription(),
-                    pr.getOrderedQuantity(),
-                    pr.getUnitPrice() * orderedQuantity);
+                    quantity,
+                    lineTotal
+            );
 
             sb.append(aProduct);
-            totalPrice = totalPrice + pr.getUnitPrice() * orderedQuantity;
+            totalPrice += lineTotal;
         }
 
         String lineSeparator = "-".repeat(44) + "\n";

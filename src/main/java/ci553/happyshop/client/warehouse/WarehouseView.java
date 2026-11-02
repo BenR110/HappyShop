@@ -137,15 +137,10 @@ public class WarehouseView  {
         VBox vbProductFormPage = createProductFormPage();
 
         // Divider line between SearchPage and ProductFormPage
-        Line line = new Line(0, 0, 0, HEIGHT);
-        line.setStrokeWidth(4);
-        line.setStroke(Color.LIGHTGREEN);
-        VBox lineContainer = new VBox(line);
-        lineContainer.setPrefWidth(4);
-        lineContainer.setAlignment(Pos.CENTER);
+
 
         //top level layout manager
-        HBox hbRoot = new HBox(15, vbSearchPage, lineContainer, vbProductFormPage);
+        HBox hbRoot = new HBox(15, vbSearchPage, vbProductFormPage);
         hbRoot.setStyle(UIStyle.rootStylePink);
 
         Scene scene = new Scene(hbRoot, WIDTH, HEIGHT);
@@ -180,7 +175,7 @@ public class WarehouseView  {
         btnEdit.setOnAction(this::buttonClick);
 
         Button btnDelete = new Button("Delete");
-        btnDelete.setStyle(UIStyle.grayFillBtnStyle);
+        btnDelete.setStyle(UIStyle.redFillBtnStyle);
         btnDelete.setOnAction(this::buttonClick);
 
         HBox hbLaBtns = new HBox(10, laSearchSummary, btnEdit,btnDelete);

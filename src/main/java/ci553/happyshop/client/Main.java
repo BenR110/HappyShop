@@ -50,13 +50,8 @@ public class Main extends Application {
         startCustomerClient();
         startPickerClient();
         startOrderDashboard();
-
-        startCustomerClient();
-        startPickerClient();
-        startOrderDashboard();
-
         startWarehouseClient();
-        startWarehouseClient();
+
 
         // Initializes the order map for the OrderHub.
         // Must be called after starting observer clients (Order_Dashboard and Picker clients)

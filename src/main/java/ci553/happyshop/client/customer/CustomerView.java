@@ -14,6 +14,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.stage.Stage;
+import java.time.YearMonth;
 
 /**
  * The CustomerView is separated into two sections by a line :
@@ -33,6 +34,14 @@ public class CustomerView  {
     private HBox hbRoot; // Top-level layout manager
     private VBox vbTrolleyPage;  //vbTrolleyPage and vbReceiptPage will swap with each other when need
     private VBox vbReceiptPage;
+    private VBox vbPaymentPage;
+
+    //Card payment input fields.
+    //Made accessible throughout CustomerView so the customers details can be checked before payment.
+    private TextField tfCardName;
+    private TextField tfCardNumber;
+    private TextField tfExpiry;
+    private PasswordField tfCVV;
 
     TextField tfId; //for user input on the search page. Made accessible so it can be accessed or modified by CustomerModel
     TextField tfKeyword; // part of the product description
@@ -53,16 +62,11 @@ public class CustomerView  {
         VBox vbSearchPage = createSearchPage();
         vbTrolleyPage = CreateTrolleyPage();
         vbReceiptPage = createReceiptPage();
+        vbPaymentPage = createPaymentPage();
 
-        // Create a divider line
-        Line line = new Line(0, 0, 0, HEIGHT);
-        line.setStrokeWidth(4);
-        line.setStroke(Color.PINK);
-        VBox lineContainer = new VBox(line);
-        lineContainer.setPrefWidth(4); // Give it some space
-        lineContainer.setAlignment(Pos.CENTER);
 
-        hbRoot = new HBox(10, vbSearchPage, lineContainer, vbTrolleyPage); //initialize to show trolleyPage
+
+        hbRoot = new HBox(10, vbSearchPage, vbTrolleyPage); //initialize to show trolleyPage
         hbRoot.setAlignment(Pos.CENTER);
         hbRoot.setStyle(UIStyle.rootStyleGreen);
 
@@ -78,18 +82,23 @@ public class CustomerView  {
         Label laPageTitle = new Label("🔍 Browse & Search Products 🔍");
         laPageTitle.setStyle(UIStyle.labelTitleStyle);
 
-        Label laId = new Label("ID:" + " ".repeat(11));
-        laId.setStyle(UIStyle.labelStyle);
+        Label laId = new Label("Product Number:");
+        laId.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: white;");
+        laId.setMinWidth(140);
         tfId = new TextField();
-        tfId.setPromptText("eg. 0001");
+        tfId.setPromptText("Enter product number");
         tfId.setStyle(UIStyle.customerTextFieldStyle);
 
         HBox hbId = new HBox(10, laId, tfId);
 
-        Label laKeyword = new Label("Keyword:");
-        laKeyword.setStyle(UIStyle.labelStyle);
+        Label laKeyword = new Label("Product Name:");
+        laKeyword.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: white;");
         tfKeyword = new TextField();
-        tfKeyword.setPromptText("Part of pro_desc (opt task)");
+        laKeyword.setMinWidth(140);
+        tfKeyword.setPrefWidth(180);
+        tfKeyword.setMinWidth(180);
+        tfKeyword.setMaxWidth(180);
+        tfKeyword.setPromptText("Enter product name");
         tfKeyword.setStyle(UIStyle.customerTextFieldStyle);
         HBox hbName = new HBox(10, laKeyword, tfKeyword);
 
@@ -108,10 +117,14 @@ public class CustomerView  {
         ivProduct.setPreserveRatio(true); // Image keeps its original shape and fits inside 60×60
         ivProduct.setSmooth(true); //make it smooth and nice-looking
 
-        lbProductText = new Label("Thank you for shopping with us.");
+        lbProductText = new Label("Thank you for using Happy Shop.");
         lbProductText.setWrapText(true);
-        lbProductText.setMinHeight(Label.USE_PREF_SIZE);  // Allow auto-resize
-        lbProductText.setStyle(UIStyle.labelMulLineStyle);
+        lbProductText.setMinHeight(Label.USE_PREF_SIZE);// Allow auto-resize
+        lbProductText.setStyle(
+                "-fx-background-color: transparent;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 14px;"
+        );
         HBox hbSearchResult = new HBox(5, ivProduct, lbProductText);
         hbSearchResult.setAlignment(Pos.CENTER_LEFT);
 
@@ -129,15 +142,27 @@ public class CustomerView  {
 
         taTrolley = new TextArea();
         taTrolley.setEditable(false);
-        taTrolley.setPrefSize(WIDTH/2, HEIGHT-50);
+        taTrolley.setPrefSize(250, HEIGHT-50);
 
         Button btnCancel = new Button("Cancel");
         btnCancel.setOnAction(this::buttonClicked);
-        btnCancel.setStyle(UIStyle.buttonStyle);
+        btnCancel.setStyle(
+                "-fx-background-color: #D9534F;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 5px;"
+        );
+        btnCancel.setMinWidth(100);
 
         Button btnCheckout = new Button("Check Out");
         btnCheckout.setOnAction(this::buttonClicked);
-        btnCheckout.setStyle(UIStyle.buttonStyle);
+        btnCheckout.setStyle(
+                "-fx-background-color: #28A745;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 5px;"
+        );
+        btnCheckout.setMinWidth(130);
 
         HBox hbBtns = new HBox(10, btnCancel,btnCheckout);
         hbBtns.setStyle("-fx-padding: 15px;");
@@ -170,6 +195,144 @@ public class CustomerView  {
         return vbReceiptPage;
     }
 
+    private VBox createPaymentPage() {
+
+        Label laPaymentTitle = new Label("💳 Card Payment");
+        laPaymentTitle.setStyle(UIStyle.labelTitleStyle);
+
+        Label laMessage = new Label(
+                "Demo payment only - no real card details required"
+        );
+        laMessage.setStyle("-fx-text-fill: white;");
+
+        //CardHolder name
+        Label laCardName = new Label("Cardholder Name");
+        laCardName.setStyle("-fx-text-fill: white;");
+
+        tfCardName = new TextField();
+        tfCardName.setPromptText("Enter cardholder name");
+        tfCardName.setMaxWidth(250);
+
+        //Card Number
+        Label laCardNumber = new Label("Card Number");
+        laCardNumber.setStyle("-fx-text-fill: white;");
+
+        tfCardNumber = new TextField();
+        tfCardNumber.setPromptText("Enter 16-digit card number");
+        tfCardNumber.setMaxWidth(250);
+
+        //Expiry Date
+        Label laExpiry = new Label("Expiry Date");
+        laExpiry.setStyle("-fx-text-fill: white;");
+
+        tfExpiry = new TextField();
+        tfExpiry.setPromptText("MM/YY");
+        tfExpiry.setMaxWidth(250);
+
+        // CVV
+        Label laCVV = new Label("CVV");
+        laCVV.setStyle("-fx-text-fill: white;");
+
+        tfCVV = new PasswordField();
+        tfCVV.setPromptText("Enter 3-digit CVV");
+        tfCVV.setMaxWidth(250);
+
+        Button btnPay = new Button("Confirm Payment");
+        btnPay.setStyle(
+                "-fx-background-color: #28A745;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 5px;"
+        );
+        btnPay.setMinWidth(180);
+        btnPay.setOnAction(this::buttonClicked);
+
+        Button btnBack = new Button("Back to Trolley");
+        btnBack.setStyle(
+                "-fx-background-color: #D9534F;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 5px;"
+        );
+        btnBack.setOnAction(this::buttonClicked);
+
+        HBox hbButtons = new HBox(10, btnBack, btnPay);
+        hbButtons.setAlignment(Pos.CENTER);
+
+        VBox vbPaymentPage = new VBox(
+            20,
+            laPaymentTitle,
+            laMessage,
+            laCardName,
+            tfCardName,
+            laCardNumber,
+            tfCardNumber,
+            laExpiry,
+            tfExpiry,
+            laCVV,
+            tfCVV,
+            hbButtons
+        );
+
+        vbPaymentPage.setPrefWidth(COLUMN_WIDTH);
+        vbPaymentPage.setAlignment(Pos.TOP_CENTER);
+        vbPaymentPage.setStyle("-fx-padding: 20px;");
+
+        return vbPaymentPage;
+    }
+
+    // Checks that the customer has entered valid card details
+    private boolean validatePayment() {
+        String name = tfCardName.getText().trim();
+        String number = tfCardNumber.getText().trim();
+        String expiry = tfExpiry.getText().trim();
+        String cvv = tfCVV.getText().trim();
+
+        String error = "";
+
+        //Check cardholder name
+        if (name.isEmpty()) {
+            error = "Please enter the cardholder name";
+        }
+
+        //Check card number contains exactly 16 digits
+        else if (!number.matches("\\d{16}")) {
+            error = "Card number must contain 16 digits";
+        }
+
+        //Checks expiry date is in MM/YY format
+        else if (!expiry.matches("(0[1-9]|1[0-2])/\\d{2}")) {
+            error = "Expiry date must be in MM/YY format.";
+        }
+
+        //Checks that the card has not expired
+        else if (YearMonth.of(
+                2000 + Integer.parseInt(expiry.substring(3, 5)),
+                Integer.parseInt(expiry.substring(0, 2))
+        ).isBefore(YearMonth.now())) {
+
+            error = "This card has expired please enter a valid card.";
+        }
+
+        //Checks CVV contains exactly 3 digits
+        else if (!cvv.matches("\\d{3}")) {
+            error = "CVV must contain 3 digits.";
+        }
+
+        //Displays an error message if any details are invalid
+        if (!error.isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Payment Error");
+            alert.setHeaderText("Invalid Payment Details");
+            alert.setContentText(error);
+            alert.showAndWait();
+
+            return false;
+        }
+
+        //All details passed validation
+        return true;
+    }
 
     private void buttonClicked(ActionEvent event) {
         Button btn = (Button)event.getSource();
@@ -177,6 +340,21 @@ public class CustomerView  {
         if(action.equals("Add to Trolley")){
             showTrolleyOrReceiptPage(vbTrolleyPage); //ensure trolleyPage shows if the last customer did not close their receiptPage
         }
+        if (action.equals("Check Out")) {
+            showTrolleyOrReceiptPage(vbPaymentPage);
+            return;
+        }
+        if (action.equals("Back to Trolly")) {
+            showTrolleyOrReceiptPage(vbTrolleyPage);
+            return;
+        }
+        if (action.equals("Confirm Payment")) {
+            if (validatePayment()) {
+                cusController.doAction("Check Out");
+            }
+            return;
+        }
+
         if(action.equals("OK & Close")){
             showTrolleyOrReceiptPage(vbTrolleyPage);
         }
