@@ -46,8 +46,8 @@ public class CustomerView  {
     TextField tfId; //for user input on the search page. Made accessible so it can be accessed or modified by CustomerModel
     TextField tfKeyword; // part of the product description
                          // for user input on the search page.
-                         // Optional extension: made accessible so it can be accessed by CustomerModel
-
+                         // Optional extension: made accessible so it can be accessed by CustomerModel.
+    Button btnAddToTrolley;
     //four UI controls needs updating when program going on
     private ImageView ivProduct; //image area in searchPage
     private Label lbProductText;//product text info in searchPage
@@ -106,7 +106,8 @@ public class CustomerView  {
         Button btnSearch = new Button("Search");
         btnSearch.setStyle(UIStyle.buttonStyle);
         btnSearch.setOnAction(this::buttonClicked);
-        Button btnAddToTrolley = new Button("Add to Trolley");
+        btnAddToTrolley = new Button("Add to Trolley");
+        btnAddToTrolley.setDisable(true);
         btnAddToTrolley.setStyle(UIStyle.buttonStyle);
         btnAddToTrolley.setOnAction(this::buttonClicked);
         HBox hbBtns = new HBox(10, laPlaceHolder,btnSearch, btnAddToTrolley);

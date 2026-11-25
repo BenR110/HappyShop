@@ -46,17 +46,20 @@ public class CustomerModel {
     }
 
     //SELECT productID, description, image, unitPrice,inStock quantity
+
     void search(){
         String productId = cusView.tfId.getText().trim();
         if(!productId.isEmpty()){
             searchResult = databaseRW.searchProductById(productId); //search database
-            if(searchResult != null && searchResult.getStockQuantity()>0){
+            if(searchResult != null) {
                 double unitPrice = searchResult.getUnitPrice();
                 String description = searchResult.getProductDescription();
                 int stock = searchResult.getStockQuantity();
 
                 String baseInfo = String.format("Product Number: %s\n%s,\nPrice: £%.2f", productId, description, unitPrice);
-                String quantityInfo = stock < 100 ? String.format("\n%d units left.", stock) : "";
+                String quantityInfo = stock == 0
+                        ? "\nOut of stock"
+                        : String.format("\nStock remaining: %d", stock);
                 searchResultProductText = baseInfo + quantityInfo;
                 System.out.println(searchResultProductText);
             }
@@ -69,12 +72,17 @@ public class CustomerModel {
             searchResult =null;
             searchResultProductText = "Please type ProductID";
             System.out.println("Please type ProductID.");
+
         }
+        cusView.btnAddToTrolley.setDisable(
+                searchResult == null ||
+                searchResult.getStockQuantity() <= 0
+        );
         updateView();
     }
 
     void addToTrolley(){
-        if(searchResult != null){
+        if(searchResult != null && searchResult.getStockQuantity()>0){
             // Add the selected product to the trolley.
             // Currently this simply appends the product to the end of the list.
             // TODO: Improve the organisation of the trolley (see class Trolley).
