@@ -48,10 +48,13 @@ public class CustomerView  {
                          // for user input on the search page.
                          // Optional extension: made accessible so it can be accessed by CustomerModel.
     Button btnAddToTrolley;
+    ComboBox<Integer> cbQuantity;
     //four UI controls needs updating when program going on
     private ImageView ivProduct; //image area in searchPage
     private Label lbProductText;//product text info in searchPage
-    private TextArea taTrolley; //in trolley Page
+    private TextArea taTrolley;//in trolley Page
+    private VBox vbTrolleyItems;//Holds individual product rows and there bin icons
+    private Label lbTrolleyTotal;//will display total price
     private TextArea taReceipt;//in receipt page
 
     // Holds a reference to this CustomerView window for future access and management
@@ -100,7 +103,19 @@ public class CustomerView  {
         tfKeyword.setMaxWidth(180);
         tfKeyword.setPromptText("Enter product name");
         tfKeyword.setStyle(UIStyle.customerTextFieldStyle);
+
         HBox hbName = new HBox(10, laKeyword, tfKeyword);
+
+        Label laQuantity = new Label("Quantity:");
+        laQuantity.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: white;");
+        laQuantity.setMinWidth(140);
+
+        cbQuantity = new ComboBox<>();
+        cbQuantity.getItems().add(1);
+        cbQuantity.setValue(1);
+        cbQuantity.setDisable(true);
+
+        HBox hbQuantity = new HBox(10, laQuantity, cbQuantity);
 
         Label laPlaceHolder = new Label(  " ".repeat(15)); //create left-side spacing so that this HBox aligns with others in the layout.
         Button btnSearch = new Button("Search");
@@ -129,7 +144,7 @@ public class CustomerView  {
         HBox hbSearchResult = new HBox(5, ivProduct, lbProductText);
         hbSearchResult.setAlignment(Pos.CENTER_LEFT);
 
-        VBox vbSearchPage = new VBox(15, laPageTitle, hbId, hbName, hbBtns, hbSearchResult);
+        VBox vbSearchPage = new VBox(15, laPageTitle, hbId, hbName, hbQuantity, hbBtns, hbSearchResult);
         vbSearchPage.setPrefWidth(COLUMN_WIDTH);
         vbSearchPage.setAlignment(Pos.TOP_CENTER);
         vbSearchPage.setStyle("-fx-padding: 15px;");
@@ -144,6 +159,18 @@ public class CustomerView  {
         taTrolley = new TextArea();
         taTrolley.setEditable(false);
         taTrolley.setPrefSize(250, HEIGHT-50);
+
+        vbTrolleyItems = new VBox(10);
+        vbTrolleyItems.setStyle("-fx-padding: 10px;");
+
+        lbTrolleyTotal = new Label("Total Cost: £0.00");
+        lbTrolleyTotal.setStyle("-fx-font-weight: bold;" +
+                "-fx-text-fill: white;"+
+                "-fx-font-size: 20px;");
+
+        ScrollPane spTrolley = new ScrollPane(vbTrolleyItems);
+        spTrolley.setFitToWidth(true);
+        spTrolley.setPrefSize(250, HEIGHT-50);
 
         Button btnCancel = new Button("Cancel");
         btnCancel.setOnAction(this::buttonClicked);
@@ -169,7 +196,7 @@ public class CustomerView  {
         hbBtns.setStyle("-fx-padding: 15px;");
         hbBtns.setAlignment(Pos.CENTER);
 
-        vbTrolleyPage = new VBox(15, laPageTitle, taTrolley, hbBtns);
+        vbTrolleyPage = new VBox(15, laPageTitle, spTrolley, lbTrolleyTotal, hbBtns);
         vbTrolleyPage.setPrefWidth(COLUMN_WIDTH);
         vbTrolleyPage.setAlignment(Pos.TOP_CENTER);
         vbTrolleyPage.setStyle("-fx-padding: 15px;");
@@ -367,10 +394,60 @@ public class CustomerView  {
         ivProduct.setImage(new Image(productImageName));
         lbProductText.setText(productTextInfo);
         taTrolley.setText(trolley);
+        updateTrolleyItems();
+
         if (!receipt.equals("")) {
             showTrolleyOrReceiptPage(vbReceiptPage);
             taReceipt.setText(receipt);
         }
+    }
+
+    //Updates the trolley with individual product rows
+    private void updateTrolleyItems() {
+        vbTrolleyItems.getChildren().clear();
+        lbTrolleyTotal.setText("Total Cost: £0.00");
+
+        var products = cusController.cusModel.getTrolley().getProducts();
+
+        double total = 0;
+
+        var groupedProducts = products.stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                        product -> product.getProductId()));
+
+        for (var entry : groupedProducts.entrySet()) {
+            var product = entry.getValue().get(0);
+
+            int quantity = entry.getValue().stream()
+                    .mapToInt(p -> p.getOrderedQuantity()).sum();
+
+            double price = product.getUnitPrice() * quantity;
+            total += price;
+
+            Label lbItem = new Label(
+                    product.getProductId() + " " +
+                         product.getProductDescription() +
+                         " (x" + quantity + ")"
+            );
+
+            Label lbPrice = new Label(String.format("£%.2f", price));
+            lbItem.setStyle("-fx-font-size: 16px;");
+            lbPrice.setStyle("-fx-font-size: 16px;");
+
+            Button btnDelete = new Button("\uD83D\uDDD1");
+            btnDelete.setStyle("-fx-background-color: #D9534F;" +
+                    "-fx-text-fill: white;");
+
+            btnDelete.setOnAction(e ->
+                    cusController.removeFromTrolley(product.getProductId()));
+
+            HBox row = new HBox(10, lbItem, lbPrice, btnDelete);
+            row.setAlignment(Pos.CENTER_LEFT);
+
+            vbTrolleyItems.getChildren().add(row);
+        }
+
+        lbTrolleyTotal.setText(String.format("Total Cost: £%.2f", total));
     }
 
     // Replaces the last child of hbRoot with the specified page.

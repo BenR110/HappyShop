@@ -52,15 +52,7 @@ public class CustomerModel {
         if(!productId.isEmpty()){
             searchResult = databaseRW.searchProductById(productId); //search database
             if(searchResult != null) {
-                double unitPrice = searchResult.getUnitPrice();
-                String description = searchResult.getProductDescription();
-                int stock = searchResult.getStockQuantity();
-
-                String baseInfo = String.format("Product Number: %s\n%s,\nPrice: £%.2f", productId, description, unitPrice);
-                String quantityInfo = stock == 0
-                        ? "\nOut of stock"
-                        : String.format("\nStock remaining: %d", stock);
-                searchResultProductText = baseInfo + quantityInfo;
+                updateProductInfo(productId);
                 System.out.println(searchResultProductText);
             }
             else{
@@ -72,29 +64,79 @@ public class CustomerModel {
             searchResult =null;
             searchResultProductText = "Please type ProductID";
             System.out.println("Please type ProductID.");
-
         }
-        cusView.btnAddToTrolley.setDisable(
-                searchResult == null ||
-                searchResult.getStockQuantity() <= 0
-        );
+        updateQuantityDropdown();
         updateView();
+    }
+
+    private void updateProductInfo(String productId) {
+        double unitPrice = searchResult.getUnitPrice();
+        String description = searchResult.getProductDescription();
+        int stock = getAvailableQuantity();
+
+        String baseInfo = String.format("Product Number: %s\n%s,\nPrice: £%.2f", productId, description, unitPrice);
+        String quantityInfo = stock == 0
+                ? "\nOut of stock"
+                : String.format("\nStock remaining: %d", stock);
+        searchResultProductText = baseInfo + quantityInfo;
+    }
+
+    //Update the quantity dropdown based on availibility
+    private void updateQuantityDropdown() {
+        int availableQuantity = getAvailableQuantity();
+
+        cusView.cbQuantity.getItems().clear();
+
+        if (availableQuantity > 0) {
+            for (int i = 1; i <= availableQuantity; i++) {
+                cusView.cbQuantity.getItems().add(i);
+            }
+
+            cusView.cbQuantity.setValue(1);
+            cusView.cbQuantity.setDisable(false);
+        } else {
+            cusView.cbQuantity.setValue(null);
+            cusView.cbQuantity.setDisable(true);
+        }
+
+        cusView.btnAddToTrolley.setDisable(availableQuantity <= 0);
+    }
+
+    private int getAvailableQuantity() {
+        if (searchResult == null) {
+            return 0;
+        }
+
+        int quantityInTrolley = 0;
+
+        for (Product product : trolley.getProducts()) {
+            if (product.getProductId().equals(searchResult.getProductId())) {
+                quantityInTrolley += product.getOrderedQuantity();
+            }
+        }
+
+        return Math.max(0, searchResult.getStockQuantity() - quantityInTrolley);
     }
 
     void addToTrolley(){
         if(searchResult != null && searchResult.getStockQuantity()>0){
             // Add the selected product to the trolley.
             // Currently this simply appends the product to the end of the list.
-            // TODO: Improve the organisation of the trolley (see class Trolley).
-            trolley.addProduct(searchResult);
+            int quantity = cusView.cbQuantity.getValue();
+
+            for (int i = 0; i < quantity; i++) {
+                trolley.addProduct(searchResult);
+            }
             // Build a formatted string so the trolley contents can be displayed in the UI
             trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
+            updateProductInfo(searchResult.getProductId());
         }
         else{
             searchResultProductText = "Please search and get an available product before adding to trolley";
             System.out.println("must search and get an available product before add to trolley");
         }
-        receiptContentsText =""; // Clear receipt to switch back to trolleyPage (receipt shows only when not empty)
+        receiptContentsText ="";// Clear receipt to switch back to trolleyPage (receipt shows only when not empty)
+        updateQuantityDropdown();
         updateView();
     }
 
@@ -170,6 +212,22 @@ public class CustomerModel {
         }
         return new ArrayList<>(grouped.values());
     }
+
+    // Remove a selected product from the trolley
+    void removeFromTrolley(String productId) {
+        trolley.getProducts().removeIf(product ->
+                product.getProductId().equals(productId));
+
+        trolleyContentsText = ProductListFormatter.buildString(
+                trolley.getProducts());
+
+        if (searchResult != null) {
+            updateProductInfo(searchResult.getProductId());
+        }
+        updateQuantityDropdown();
+        updateView();
+    }
+    //
 
     void cancel(){
         trolley.clear();

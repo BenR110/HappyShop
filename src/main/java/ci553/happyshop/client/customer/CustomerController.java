@@ -22,5 +22,8 @@ public class CustomerController {
                 break;
         }
     }
+    public void removeFromTrolley(String productId) {
+        cusModel.removeFromTrolley(productId);
+    }
 
 }
