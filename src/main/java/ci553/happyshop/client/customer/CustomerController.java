@@ -26,4 +26,9 @@ public class CustomerController {
         cusModel.removeFromTrolley(productId);
     }
 
+    //Handles changes to product quantities in the trolley
+    public void updateTrolleyQuantity(String productId, int newQuantity) {
+        cusModel.updateTrolleyQuantity(productId, newQuantity);
+    }
+
 }

@@ -426,13 +426,34 @@ public class CustomerView  {
 
             Label lbItem = new Label(
                     product.getProductId() + " " +
-                         product.getProductDescription() +
-                         " (x" + quantity + ")"
+                            product.getProductDescription()
             );
 
             Label lbPrice = new Label(String.format("£%.2f", price));
             lbItem.setStyle("-fx-font-size: 16px;");
             lbPrice.setStyle("-fx-font-size: 16px;");
+
+            //Allows customers to edit the quantity in the trolley
+            ComboBox<Integer> cbTrolleyQuantity = new ComboBox<>();
+
+            for (int i = 1; i <= Math.max(quantity, product.getStockQuantity()); i++) {
+                cbTrolleyQuantity.getItems().add(i);
+            }
+
+            cbTrolleyQuantity.setValue(quantity);
+            cbTrolleyQuantity.setPrefWidth(75);
+            cbTrolleyQuantity.setStyle("-fx-font-size: 16px;");
+
+            cbTrolleyQuantity.setOnAction(e -> {
+                Integer selectedQuantity = cbTrolleyQuantity.getValue();
+
+                if (selectedQuantity != null && selectedQuantity != quantity) {
+                    cusController.updateTrolleyQuantity(
+                            product.getProductId(), selectedQuantity);
+
+                    updateTrolleyItems();
+                }
+            });
 
             Button btnDelete = new Button("\uD83D\uDDD1");
             btnDelete.setStyle("-fx-background-color: #D9534F;" +
@@ -441,7 +462,7 @@ public class CustomerView  {
             btnDelete.setOnAction(e ->
                     cusController.removeFromTrolley(product.getProductId()));
 
-            HBox row = new HBox(10, lbItem, lbPrice, btnDelete);
+            HBox row = new HBox(10, lbItem, cbTrolleyQuantity, lbPrice, btnDelete);
             row.setAlignment(Pos.CENTER_LEFT);
 
             vbTrolleyItems.getChildren().add(row);

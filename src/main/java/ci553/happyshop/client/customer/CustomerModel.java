@@ -227,7 +227,35 @@ public class CustomerModel {
         updateQuantityDropdown();
         updateView();
     }
-    //
+    // Updates the quantity of a selected product in the trolley
+    void updateTrolleyQuantity(String productId, int newQuantity) {
+        Product product = databaseRW.searchProductById(productId);
+
+        //Validate the selected quantity against available stock
+        if (product == null || newQuantity < 1 ||
+                newQuantity > product.getStockQuantity()){
+            return;
+        }
+
+        // Remove the previous quantity of this product
+        trolley.getProducts().removeIf(p ->
+                p.getProductId().equals(productId));
+
+        //Add the newly selected quantity
+        for (int i = 0; i < newQuantity; i++) {
+            trolley.addProduct(product);
+        }
+
+        //Refresh the trolley contents
+        trolleyContentsText = ProductListFormatter.buildString(
+                trolley.getProducts());
+
+        if (searchResult != null) {
+            updateProductInfo(searchResult.getProductId());
+        }
+        updateQuantityDropdown();
+        updateView();
+    }
 
     void cancel(){
         trolley.clear();
