@@ -1,5 +1,6 @@
 package ci553.happyshop.client.customer;
 
+import ci553.happyshop.utility.StorageLocation;
 import ci553.happyshop.utility.UIStyle;
 import ci553.happyshop.utility.WinPosManager;
 import ci553.happyshop.utility.WindowBounds;
@@ -15,6 +16,10 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.stage.Stage;
 import java.time.YearMonth;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.stage.WindowEvent;
+import javafx.util.Duration;
 
 /**
  * The CustomerView is separated into two sections by a line :
@@ -55,6 +60,9 @@ public class CustomerView  {
     private TextArea taTrolley;//in trolley Page
     private VBox vbTrolleyItems;//Holds individual product rows and there bin icons
     private Label lbTrolleyTotal;//will display total price
+    private VBox vbCatalogueItems;//Holds individual product cards
+    private Timeline catalogueRefreshTimer;//Automatically refreshes the catalogue at regular intervals
+    private String previousCatalogueState = "";//Stores the previous catalogue state to detect changes
     private TextArea taReceipt;//in receipt page
 
     // Holds a reference to this CustomerView window for future access and management
@@ -79,7 +87,17 @@ public class CustomerView  {
         WinPosManager.registerWindow(window,WIDTH,HEIGHT); //calculate position x and y for this window
         window.show();
         viewWindow=window;// Sets viewWindow to this window for future reference and management.
-    }
+
+        //Displays the full product catalogue on startup
+        updateCatalogue();
+
+        startCatlogueRefresh();
+
+        window.addEventHandler(
+                WindowEvent.WINDOW_HIDDEN,
+                e -> catalogueRefreshTimer.stop());
+
+     }
 
     private VBox createSearchPage() {
         Label laPageTitle = new Label("🔍 Browse & Search Products 🔍");
@@ -120,7 +138,9 @@ public class CustomerView  {
         Label laPlaceHolder = new Label(  " ".repeat(15)); //create left-side spacing so that this HBox aligns with others in the layout.
         Button btnSearch = new Button("Search");
         btnSearch.setStyle(UIStyle.buttonStyle);
-        btnSearch.setOnAction(this::buttonClicked);
+        btnSearch.setOnAction(e -> updateCatalogue());
+        tfKeyword.setOnAction(e -> updateCatalogue());
+
         btnAddToTrolley = new Button("Add to Trolley");
         btnAddToTrolley.setDisable(true);
         btnAddToTrolley.setStyle(UIStyle.buttonStyle);
@@ -144,7 +164,27 @@ public class CustomerView  {
         HBox hbSearchResult = new HBox(5, ivProduct, lbProductText);
         hbSearchResult.setAlignment(Pos.CENTER_LEFT);
 
-        VBox vbSearchPage = new VBox(15, laPageTitle, hbId, hbName, hbQuantity, hbBtns, hbSearchResult);
+        //Creates a scrollable product catalogue
+        vbCatalogueItems = new VBox(10);
+        vbCatalogueItems.setStyle("-fx-padding: 10px;");
+
+        ScrollPane spCatalogue = new ScrollPane(vbCatalogueItems);
+        spCatalogue.setFitToWidth(true);
+        spCatalogue.setPrefHeight(HEIGHT - 150);
+
+        //Creates a heading for the product catalogue
+        Label lbCatalogueTitle = new Label("Happy Shop Catalogue");
+
+        lbCatalogueTitle.setStyle(
+                "-fx-font-size: 18px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: white;"
+        );
+
+        lbCatalogueTitle.setMaxWidth(Double.MAX_VALUE);
+        lbCatalogueTitle.setAlignment(Pos.CENTER_LEFT);
+
+        VBox vbSearchPage = new VBox(15, laPageTitle, hbName, btnSearch, lbCatalogueTitle, spCatalogue);
         vbSearchPage.setPrefWidth(COLUMN_WIDTH);
         vbSearchPage.setAlignment(Pos.TOP_CENTER);
         vbSearchPage.setStyle("-fx-padding: 15px;");
@@ -365,6 +405,11 @@ public class CustomerView  {
     private void buttonClicked(ActionEvent event) {
         Button btn = (Button)event.getSource();
         String action = btn.getText();
+
+        if (action.equals("Search")) {
+            updateCatalogue();//Searches the product by name
+            return;
+        }
         if(action.equals("Add to Trolley")){
             showTrolleyOrReceiptPage(vbTrolleyPage); //ensure trolleyPage shows if the last customer did not close their receiptPage
         }
@@ -395,10 +440,149 @@ public class CustomerView  {
         lbProductText.setText(productTextInfo);
         taTrolley.setText(trolley);
         updateTrolleyItems();
+        updateCatalogue();
 
         if (!receipt.equals("")) {
             showTrolleyOrReceiptPage(vbReceiptPage);
             taReceipt.setText(receipt);
+        }
+    }
+
+    //Checks whether the catalogue information has changed
+    private String getCatalogueState() {
+        String keyword = tfKeyword.getText().trim();
+
+        var products = cusController.searchCatalogue(keyword);
+
+        StringBuilder state = new StringBuilder();
+
+        for (var product : products) {
+            state.append(product.getProductId())
+                    .append(product.getProductDescription())
+                    .append(product.getProductImageName())
+                    .append(product.getUnitPrice())
+                    .append(cusController.getCatalogueAvailableStock(product))
+                    .append("|");
+        }
+        return state.toString();
+    }
+
+    //Automatically checks for catalogue changes every 5 seconds
+    private void startCatlogueRefresh() {
+
+        previousCatalogueState = getCatalogueState();
+
+        catalogueRefreshTimer = new Timeline(
+                new KeyFrame(Duration.seconds(5), e -> {
+
+                    String currentState = getCatalogueState();
+
+                    if (!currentState.equals(previousCatalogueState)) {
+                        updateCatalogue();
+                        previousCatalogueState = currentState;
+                    }
+                })
+        );
+
+        catalogueRefreshTimer.setCycleCount(Timeline.INDEFINITE);
+        catalogueRefreshTimer.play();
+    }
+
+    //Displays products matching the customer's search
+    private void updateCatalogue() {
+        vbCatalogueItems.getChildren().clear();
+
+        String keyword = tfKeyword.getText().trim();
+
+        var products = cusController.searchCatalogue(keyword);
+
+        if (products.isEmpty()) {
+            vbCatalogueItems.getChildren().add(
+                    new Label("No products found"));
+            return;
+        }
+
+        //Creates a card for each matching product
+        for (var product : products) {
+
+            //Displays the product image
+            String imagePath = StorageLocation.imageFolder
+                    + product.getProductImageName();
+
+            ImageView ivCatalogueProduct = new ImageView(
+                    new Image(new java.io.File(imagePath).toURI().toString()));
+
+            ivCatalogueProduct.setFitWidth(80);
+            ivCatalogueProduct.setFitHeight(80);
+            ivCatalogueProduct.setPreserveRatio(true);
+            ivCatalogueProduct.setSmooth(true);
+
+            Label lbName = new Label(product.getProductDescription());
+            lbName.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+
+            Label lbPrice = new Label(
+                    String.format("£%.2f", product.getUnitPrice()));
+
+            //Calculates the remaining stock available to the customer
+            int availableStock = cusController.getCatalogueAvailableStock(product);
+
+            Label lbStock = new Label(
+                    "Stock remaining: " + availableStock);
+
+            //Allows customers to select a product quantity in the catalogue
+            ComboBox<Integer> cbCatalogueQuantity = new ComboBox<>();
+
+            for (int i = 1; i <= availableStock; i++) {
+                cbCatalogueQuantity.getItems().add(i);
+            }
+
+            if (availableStock > 0) {
+                cbCatalogueQuantity.setValue(1);
+            }
+
+            cbCatalogueQuantity.setPrefWidth(75);
+            cbCatalogueQuantity.setDisable(availableStock <= 0);
+
+            //Creates an individual Add to Trolley button
+            Button btnCatalogueAdd = new Button("Add to Trolley");
+
+            btnCatalogueAdd.setStyle(
+                    "-fx-background-color: #28A745;" +
+                    "-fx-text-fill: white;" +
+                    "-fx-background-radius: 5px;"
+            );
+
+            btnCatalogueAdd.setDisable(availableStock <= 0);
+
+            //Adds the selected product and quantity to the trolley
+            btnCatalogueAdd.setOnAction(e -> {
+                Integer quantity = cbCatalogueQuantity.getValue();
+
+                if (quantity != null) {
+                    cusController.addCatalogueProduct(
+                            product.getProductId(), quantity);
+
+                    showTrolleyOrReceiptPage(vbTrolleyPage);
+                    updateCatalogue();
+                }
+            });
+
+            HBox catalogueControls = new HBox (10,
+            cbCatalogueQuantity, btnCatalogueAdd);
+
+            catalogueControls.setAlignment(Pos.CENTER_LEFT);
+
+            VBox productDetails = new VBox(5, lbName, lbPrice,
+                    lbStock, catalogueControls);
+
+            HBox productCard = new HBox(15, ivCatalogueProduct, productDetails);
+            productCard.setAlignment(Pos.CENTER_LEFT);
+            productCard.setStyle(
+                    "-fx-background-color: white;" +
+                    "-fx-padding: 10px;" +
+                    "-fx-background-radius: 5px;"
+            );
+            vbCatalogueItems.getChildren().add(productCard);
         }
     }
 

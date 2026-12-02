@@ -47,6 +47,11 @@ public class CustomerModel {
 
     //SELECT productID, description, image, unitPrice,inStock quantity
 
+    //Retrieves products matching the customers search term
+    public ArrayList<Product> searchCatalogue(String keyword) {
+        return databaseRW.searchProductByKeyword(keyword.trim());
+    }
+
     void search(){
         String productId = cusView.tfId.getText().trim();
         if(!productId.isEmpty()){
@@ -116,6 +121,53 @@ public class CustomerModel {
         }
 
         return Math.max(0, searchResult.getStockQuantity() - quantityInTrolley);
+    }
+
+    //Calculates available stock after accounting for trolley quantities
+    public int getCatalogueAvailableStock(Product product) {
+
+        int quantityInTrolley = 0;
+
+        for (Product p : trolley.getProducts()) {
+            if (p.getProductId().equals(product.getProductId())) {
+                quantityInTrolley += p.getOrderedQuantity();
+            }
+        }
+
+        return Math.max(0,
+        product.getStockQuantity() - quantityInTrolley);
+    }
+
+    //Adds a selected catalogue product to the trolley
+    public void addCatalogueProduct(String productId, int quantity) {
+
+        Product product = databaseRW.searchProductById(productId);
+
+        if (product == null || quantity < 1) {
+            return;
+        }
+
+        int quantityInTrolley = 0;
+
+        for (Product p : trolley.getProducts()) {
+            if (p.getProductId().equals(productId)) {
+                quantityInTrolley += p.getOrderedQuantity();
+            }
+        }
+
+        if (quantity > product.getStockQuantity() - quantityInTrolley) {
+            return;
+        }
+
+        for (int i = 0; i < quantity; i++) {
+            trolley.addProduct(product);
+        }
+
+        trolleyContentsText = ProductListFormatter.buildString(
+                trolley.getProducts());
+
+        receiptContentsText = "";
+        updateView();
     }
 
     void addToTrolley(){
